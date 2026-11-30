@@ -1,0 +1,36 @@
+<launch>
+    <arg name="spawn_yaw" default="0.0" description="Robot spawn heading in radians"/>
+    <arg name="world_file" default="$(find-pkg-share my_robot_bringup)/world/spider_world.sdf" description="Gazebo world file"/>
+    <arg name="enable_lidar" default="true" description="Spawn the Gazebo lidar sensor"/>
+    <!-- Point to the spider_robot package and the .urdf file -->
+    <let name="urdf_path" value="$(find-pkg-share spider_robot)/urdf/spider_robot_gazebo.xacro"/>
+    <let name="rviz_config_path" value="$(find-pkg-share spider_robot)/rviz/spider_config.rviz"/>
+    
+    <!-- Path for Gazebo bridge config -->
+    <let name="gazebo_config_path" value="$(find-pkg-share my_robot_bringup)/config/spider_robot_gazebo_bridge.yaml"/>
+    <let name="world_path" value="$(var world_file)"/>
+
+    <!-- Robot State Publisher -->
+    <node pkg="robot_state_publisher" exec="robot_state_publisher">
+        <param name="robot_description" value="$(command 'xacro $(var urdf_path) enable_lidar:=$(var enable_lidar)')" type="str"/>
+        <param name="use_sim_time" value="true"/>
+    </node>
+
+    <!-- Launch the saved spider test world. -->
+    <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+        <arg name="gz_args" value="$(var world_path) -r"/>
+    </include>
+
+    <!-- Spawn the robot in Gazebo -->
+    <node pkg="ros_gz_sim" exec="create" args="-topic robot_description -name spider_robot -z 0.15 -Y $(var spawn_yaw)"/>
+
+    <!-- ROS-Gazebo Parameter Bridge -->
+    <node pkg="ros_gz_bridge" exec="parameter_bridge">
+        <param name="config_file" value="$(var gazebo_config_path)"/>
+    </node>
+
+    <!-- Launch RViz2 -->
+    <node pkg="rviz2" exec="rviz2" output="screen" args="-d $(var rviz_config_path)">
+        <param name="use_sim_time" value="true"/>
+    </node>
+</launch>

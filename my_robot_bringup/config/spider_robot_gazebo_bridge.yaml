@@ -1,0 +1,201 @@
+# 1. Bridge the Joint States (Gazebo physics -> ROS 2 RViz)
+- ros_topic_name: "/joint_states"
+  gz_topic_name: "/joint_states"
+  ros_type_name: "sensor_msgs/msg/JointState"
+  gz_type_name: "gz.msgs.Model"
+  direction: GZ_TO_ROS
+
+# 2. Bridge the Position Commands (ROS 2 -> Gazebo physics)
+# Gazebo ground-truth odometry is used as goal-following feedback.
+- ros_topic_name: "/model/spider_robot/odometry"
+  gz_topic_name: "/model/spider_robot/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+# Forward lidar scans for launch modes that include the sensor.
+- ros_topic_name: "/scan"
+  gz_topic_name: "/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+# YOU MUST ADD ONE OF THESE BLOCKS FOR EVERY JOINT YOU WANT TO CONTROL
+- ros_topic_name: "/model/spider_robot/joint/L1_joint1/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/L1_joint1/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+# Add your next joint command bridge here...
+- ros_topic_name: "/model/spider_robot/joint/L1_joint2/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/L1_joint2/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+- ros_topic_name: "/model/spider_robot/joint/L1_joint3/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/L1_joint3/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+- ros_topic_name: "/model/spider_robot/joint/L2_joint1/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/L2_joint1/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+
+- ros_topic_name: "/model/spider_robot/joint/L2_joint2/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/L2_joint2/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+- ros_topic_name: "/model/spider_robot/joint/L2_joint3/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/L2_joint3/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+
+- ros_topic_name: "/model/spider_robot/joint/L3_joint1/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/L3_joint1/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+
+
+- ros_topic_name: "/model/spider_robot/joint/L3_joint2/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/L3_joint2/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ  
+
+
+
+
+
+- ros_topic_name: "/model/spider_robot/joint/L3_joint3/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/L3_joint3/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+
+
+
+- ros_topic_name: "/model/spider_robot/joint/L4_joint1/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/L4_joint1/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+- ros_topic_name: "/model/spider_robot/joint/L4_joint2/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/L4_joint2/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/model/spider_robot/joint/L4_joint3/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/L4_joint3/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+- ros_topic_name: "/model/spider_robot/joint/R1_joint1/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/R1_joint1/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+- ros_topic_name: "/model/spider_robot/joint/R1_joint2/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/R1_joint2/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/model/spider_robot/joint/R1_joint3/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/R1_joint3/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+- ros_topic_name: "/model/spider_robot/joint/R2_joint1/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/R2_joint1/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/model/spider_robot/joint/R2_joint2/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/R2_joint2/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+- ros_topic_name: "/model/spider_robot/joint/R2_joint3/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/R2_joint3/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+- ros_topic_name: "/model/spider_robot/joint/R3_joint1/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/R3_joint1/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/model/spider_robot/joint/R3_joint2/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/R3_joint2/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+- ros_topic_name: "/model/spider_robot/joint/R3_joint3/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/R3_joint3/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/model/spider_robot/joint/R4_joint1/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/R4_joint1/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+- ros_topic_name: "/model/spider_robot/joint/R4_joint2/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/R4_joint2/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+- ros_topic_name: "/model/spider_robot/joint/R4_joint3/cmd_pos"
+  gz_topic_name: "/model/spider_robot/joint/R4_joint3/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS

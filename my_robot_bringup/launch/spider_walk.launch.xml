@@ -1,0 +1,20 @@
+<launch>
+  <!-- Approximate center of the opening in the double urban-wall debris model. -->
+  <arg name="goal_x" default="-3.5" description="Goal X coordinate in Gazebo world metres"/>
+  <arg name="goal_y" default="0.4" description="Goal Y coordinate in Gazebo world metres"/>
+  <!-- Start the current spider Gazebo simulation and the autonomous gait. -->
+  <include file="$(find-pkg-share my_robot_bringup)/launch/spider_robot_gazebo.launch.xml"/>
+  <node pkg="spider_robot" exec="spider_gait" name="spider_gait" output="screen">
+    <param name="period" value="1.4"/>
+    <param name="stance_fraction" value="0.62"/>
+    <param name="stride_angle" value="0.36"/>
+    <param name="lift_angle" value="0.18"/>
+    <param name="lift_knee_angle" value="0.26"/>
+    <param name="publish_rate" value="30.0"/>
+    <!-- Destination in Gazebo world coordinates (metres). Override on launch. -->
+    <param name="goal_x" value="$(var goal_x)"/>
+    <param name="goal_y" value="$(var goal_y)"/>
+    <param name="goal_tolerance" value="0.15"/>
+    <param name="turn_gain" value="1.5"/>
+  </node>
+</launch>

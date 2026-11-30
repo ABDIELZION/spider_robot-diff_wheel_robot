@@ -1,0 +1,146 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="spider_robot">
+
+  <xacro:arg name="enable_lidar" default="true"/>
+  <xacro:include filename="$(find spider_robot)/urdf/spider_robot.urdf"/>
+
+  <!-- Gazebo ground-truth pose feedback for the goal follower. -->
+  <gazebo>
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_topic>/model/spider_robot/odometry</odom_topic>
+      <odom_publish_frequency>30</odom_publish_frequency>
+      <dimensions>3</dimensions>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+    </plugin>
+  </gazebo>
+
+  <xacro:if value="$(arg enable_lidar)">
+    <!-- Forward lidar used by the obstacle-aware launch modes. -->
+    <gazebo reference="lidar_link">
+      <sensor name="front_lidar" type="gpu_lidar">
+        <pose>0 0 0 0 0 0</pose>
+        <gz_frame_id>lidar_link</gz_frame_id>
+        <topic>/scan</topic>
+        <update_rate>15</update_rate>
+        <lidar>
+          <scan>
+            <horizontal><samples>181</samples><resolution>1</resolution><min_angle>-1.0472</min_angle><max_angle>1.0472</max_angle></horizontal>
+            <vertical><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></vertical>
+          </scan>
+          <range><min>0.08</min><max>4.0</max><resolution>0.01</resolution></range>
+        </lidar>
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <!-- Publish every movable joint for the ROS-Gazebo bridge. -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/joint_states</topic>
+      <joint_name>L1_joint1</joint_name>
+      <joint_name>L1_joint2</joint_name>
+      <joint_name>L1_joint3</joint_name>
+      <joint_name>L2_joint1</joint_name>
+      <joint_name>L2_joint2</joint_name>
+      <joint_name>L2_joint3</joint_name>
+      <joint_name>L3_joint1</joint_name>
+      <joint_name>L3_joint2</joint_name>
+      <joint_name>L3_joint3</joint_name>
+      <joint_name>L4_joint1</joint_name>
+      <joint_name>L4_joint2</joint_name>
+      <joint_name>L4_joint3</joint_name>
+      <joint_name>R1_joint1</joint_name>
+      <joint_name>R1_joint2</joint_name>
+      <joint_name>R1_joint3</joint_name>
+      <joint_name>R2_joint1</joint_name>
+      <joint_name>R2_joint2</joint_name>
+      <joint_name>R2_joint3</joint_name>
+      <joint_name>R3_joint1</joint_name>
+      <joint_name>R3_joint2</joint_name>
+      <joint_name>R3_joint3</joint_name>
+      <joint_name>R4_joint1</joint_name>
+      <joint_name>R4_joint2</joint_name>
+      <joint_name>R4_joint3</joint_name>
+    </plugin>
+  </gazebo>
+
+  <!--
+    Stable position-control baseline for the inertias in spider_robot.urdf.
+    Integral control is disabled to avoid wind-up while a leg is at a limit or
+    in ground contact. cmd_min/cmd_max match each joint's URDF effort limit.
+  -->
+  <xacro:macro name="position_controller" params="joint p d effort">
+    <gazebo>
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>${joint}</joint_name>
+        <topic>/model/spider_robot/joint/${joint}/cmd_pos</topic>
+        <p_gain>${p}</p_gain>
+        <i_gain>0.0</i_gain>
+        <d_gain>${d}</d_gain>
+        <i_max>0.0</i_max>
+        <i_min>0.0</i_min>
+        <cmd_max>${effort}</cmd_max>
+        <cmd_min>-${effort}</cmd_min>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- Coxa: P=20.0, D=0.4, limited to the 10 N m URDF effort limit. -->
+  <xacro:position_controller joint="L1_joint1" p="20.0" d="0.4" effort="10.0"/>
+  <xacro:position_controller joint="L2_joint1" p="20.0" d="0.4" effort="10.0"/>
+  <xacro:position_controller joint="L3_joint1" p="20.0" d="0.4" effort="10.0"/>
+  <xacro:position_controller joint="L4_joint1" p="20.0" d="0.4" effort="10.0"/>
+  <xacro:position_controller joint="R1_joint1" p="20.0" d="0.4" effort="10.0"/>
+  <xacro:position_controller joint="R2_joint1" p="20.0" d="0.4" effort="10.0"/>
+  <xacro:position_controller joint="R3_joint1" p="20.0" d="0.4" effort="10.0"/>
+  <xacro:position_controller joint="R4_joint1" p="20.0" d="0.4" effort="10.0"/>
+
+  <!-- Femur: P=30.0, D=0.6, limited to the 15 N m URDF effort limit. -->
+  <xacro:position_controller joint="L1_joint2" p="30.0" d="0.6" effort="15.0"/>
+  <xacro:position_controller joint="L2_joint2" p="30.0" d="0.6" effort="15.0"/>
+  <xacro:position_controller joint="L3_joint2" p="30.0" d="0.6" effort="15.0"/>
+  <xacro:position_controller joint="L4_joint2" p="30.0" d="0.6" effort="15.0"/>
+  <xacro:position_controller joint="R1_joint2" p="30.0" d="0.6" effort="15.0"/>
+  <xacro:position_controller joint="R2_joint2" p="30.0" d="0.6" effort="15.0"/>
+  <xacro:position_controller joint="R3_joint2" p="30.0" d="0.6" effort="15.0"/>
+  <xacro:position_controller joint="R4_joint2" p="30.0" d="0.6" effort="15.0"/>
+
+  <!-- Tibia: P=20.0, D=0.4, limited to the 15 N m URDF effort limit. -->
+  <xacro:position_controller joint="L1_joint3" p="20.0" d="0.4" effort="15.0"/>
+  <xacro:position_controller joint="L2_joint3" p="20.0" d="0.4" effort="15.0"/>
+  <xacro:position_controller joint="L3_joint3" p="20.0" d="0.4" effort="15.0"/>
+  <xacro:position_controller joint="L4_joint3" p="20.0" d="0.4" effort="15.0"/>
+  <xacro:position_controller joint="R1_joint3" p="20.0" d="0.4" effort="15.0"/>
+  <xacro:position_controller joint="R2_joint3" p="20.0" d="0.4" effort="15.0"/>
+  <xacro:position_controller joint="R3_joint3" p="20.0" d="0.4" effort="15.0"/>
+  <xacro:position_controller joint="R4_joint3" p="20.0" d="0.4" effort="15.0"/>
+
+  <!--
+    Surface friction and contact properties for feet (tibias).
+    High friction (mu1=1.2, mu2=1.2) prevents foot slip during stance.
+    kp/kd define contact stiffness and damping.
+  -->
+  <xacro:macro name="tibia_surface" params="link">
+    <gazebo reference="${link}">
+      <mu1 value="1.2"/>
+      <mu2 value="1.2"/>
+      <kp value="1000000.0"/>
+      <kd value="1.0"/>
+      <minDepth value="0.001"/>
+      <maxVel value="0.1"/>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:tibia_surface link="L1_tibia"/>
+  <xacro:tibia_surface link="L2_tibia"/>
+  <xacro:tibia_surface link="L3_tibia"/>
+  <xacro:tibia_surface link="L4_tibia"/>
+  <xacro:tibia_surface link="R1_tibia"/>
+  <xacro:tibia_surface link="R2_tibia"/>
+  <xacro:tibia_surface link="R3_tibia"/>
+  <xacro:tibia_surface link="R4_tibia"/>
+
+</robot>

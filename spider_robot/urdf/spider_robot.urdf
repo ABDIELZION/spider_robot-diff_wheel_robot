@@ -1,0 +1,811 @@
+<?xml version="1.0" ?>
+<robot name="spider_robot">
+  <link name="base_footprint"/>
+  
+  <joint name="virtual_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="body_link"/>
+    <origin xyz="0 0 0.068" rpy="0 0 0"/>
+  </joint>
+  
+  <link name="body_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/body_link.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="red">
+        <color rgba="0.7 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/body_link.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="2.0"/>
+      <origin xyz="0 0 0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+  </link>
+
+  <!-- Lidar frame used by RViz and online SLAM when the sensor is enabled. -->
+  <link name="lidar_link">
+    <visual>
+      <geometry><cylinder radius="0.035" length="0.025"/></geometry>
+      <material name="lidar_black"><color rgba="0.08 0.08 0.08 1.0"/></material>
+    </visual>
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+    </inertial>
+  </link>
+  <joint name="lidar_mount" type="fixed">
+    <parent link="body_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.06 0 0.035" rpy="0 0 0"/>
+  </joint>
+
+  <!-- L1 LEG -->
+  <link name="L1_coxa">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  <joint name="L1_joint1" type="revolute">
+    <parent link="body_link"/>
+    <child link="L1_coxa"/>
+    <origin xyz="0.02 0.015 0.0" rpy="0 0 0.785"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.0" upper="1.0" effort="10" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="L1_femur">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="red">
+        <color rgba="0.7 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.2"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="L1_joint2" type="revolute">
+    <parent link="L1_coxa"/>
+    <child link="L1_femur"/>
+    <origin xyz="0.03 0 0" rpy="0 -0.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5" upper="1.5" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="L1_tibia">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/tibia.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <!-- Shaft collision -->
+    <collision name="L1_tibia_shaft_collision">
+      <origin xyz="0.055 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.11 0.012 0.012"/>
+      </geometry>
+    </collision>
+    <!-- Foot tip contact sphere -->
+    <collision name="L1_tibia_foot_collision">
+      <origin xyz="0.12 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.008"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.06 0 0" rpy="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="L1_joint3" type="revolute">
+    <parent link="L1_femur"/>
+    <child link="L1_tibia"/>
+    <origin xyz="0.07 0 0" rpy="0 1.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.0" upper="2.0" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <!-- L2 LEG -->
+  <link name="L2_coxa">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  <joint name="L2_joint1" type="revolute">
+    <parent link="body_link"/>
+    <child link="L2_coxa"/>
+    <origin xyz="0.0 0.025 0.0" rpy="0 0 1.309"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.0" upper="1.0" effort="10" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="L2_femur">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="red">
+        <color rgba="0.7 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.2"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="L2_joint2" type="revolute">
+    <parent link="L2_coxa"/>
+    <child link="L2_femur"/>
+    <origin xyz="0.03 0 0" rpy="0 -0.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5" upper="1.5" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="L2_tibia">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/tibia.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <!-- Shaft collision -->
+    <collision name="L2_tibia_shaft_collision">
+      <origin xyz="0.055 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.11 0.012 0.012"/>
+      </geometry>
+    </collision>
+    <!-- Foot tip contact sphere -->
+    <collision name="L2_tibia_foot_collision">
+      <origin xyz="0.12 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.008"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.06 0 0" rpy="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="L2_joint3" type="revolute">
+    <parent link="L2_femur"/>
+    <child link="L2_tibia"/>
+    <origin xyz="0.07 0 0" rpy="0 1.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.0" upper="2.0" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <!-- L3 LEG -->
+  <link name="L3_coxa">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  <joint name="L3_joint1" type="revolute">
+    <parent link="body_link"/>
+    <child link="L3_coxa"/>
+    <origin xyz="-0.02 0.035 0.0" rpy="0 0 1.832"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.0" upper="1.0" effort="10" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="L3_femur">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="red">
+        <color rgba="0.7 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.2"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="L3_joint2" type="revolute">
+    <parent link="L3_coxa"/>
+    <child link="L3_femur"/>
+    <origin xyz="0.03 0 0" rpy="0 -0.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5" upper="1.5" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="L3_tibia">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/tibia.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <!-- Shaft collision -->
+    <collision name="L3_tibia_shaft_collision">
+      <origin xyz="0.055 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.11 0.012 0.012"/>
+      </geometry>
+    </collision>
+    <!-- Foot tip contact sphere -->
+    <collision name="L3_tibia_foot_collision">
+      <origin xyz="0.12 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.008"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.06 0 0" rpy="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="L3_joint3" type="revolute">
+    <parent link="L3_femur"/>
+    <child link="L3_tibia"/>
+    <origin xyz="0.07 0 0" rpy="0 1.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.0" upper="2.0" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <!-- L4 LEG -->
+  <link name="L4_coxa">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  <joint name="L4_joint1" type="revolute">
+    <parent link="body_link"/>
+    <child link="L4_coxa"/>
+    <origin xyz="-0.05 0.025 0.0" rpy="0 0 2.356"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.0" upper="1.0" effort="10" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="L4_femur">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="red">
+        <color rgba="0.7 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.2"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="L4_joint2" type="revolute">
+    <parent link="L4_coxa"/>
+    <child link="L4_femur"/>
+    <origin xyz="0.03 0 0" rpy="0 -0.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5" upper="1.5" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="L4_tibia">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/tibia.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <!-- Shaft collision -->
+    <collision name="L4_tibia_shaft_collision">
+      <origin xyz="0.055 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.11 0.012 0.012"/>
+      </geometry>
+    </collision>
+    <!-- Foot tip contact sphere -->
+    <collision name="L4_tibia_foot_collision">
+      <origin xyz="0.12 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.008"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.06 0 0" rpy="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="L4_joint3" type="revolute">
+    <parent link="L4_femur"/>
+    <child link="L4_tibia"/>
+    <origin xyz="0.07 0 0" rpy="0 1.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.0" upper="2.0" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <!-- R1 LEG -->
+  <link name="R1_coxa">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  <joint name="R1_joint1" type="revolute">
+    <parent link="body_link"/>
+    <child link="R1_coxa"/>
+    <origin xyz="0.02 -0.015 0.0" rpy="0 0 -0.785"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.0" upper="1.0" effort="10" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="R1_femur">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="red">
+        <color rgba="0.7 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.2"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="R1_joint2" type="revolute">
+    <parent link="R1_coxa"/>
+    <child link="R1_femur"/>
+    <origin xyz="0.03 0 0" rpy="0 -0.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5" upper="1.5" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="R1_tibia">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/tibia.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <!-- Shaft collision -->
+    <collision name="R1_tibia_shaft_collision">
+      <origin xyz="0.055 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.11 0.012 0.012"/>
+      </geometry>
+    </collision>
+    <!-- Foot tip contact sphere -->
+    <collision name="R1_tibia_foot_collision">
+      <origin xyz="0.12 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.008"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.06 0 0" rpy="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="R1_joint3" type="revolute">
+    <parent link="R1_femur"/>
+    <child link="R1_tibia"/>
+    <origin xyz="0.07 0 0" rpy="0 1.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.0" upper="2.0" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <!-- R2 LEG -->
+  <link name="R2_coxa">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  <joint name="R2_joint1" type="revolute">
+    <parent link="body_link"/>
+    <child link="R2_coxa"/>
+    <origin xyz="0.0 -0.025 0.0" rpy="0 0 -1.309"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.0" upper="1.0" effort="10" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="R2_femur">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="red">
+        <color rgba="0.7 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.2"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="R2_joint2" type="revolute">
+    <parent link="R2_coxa"/>
+    <child link="R2_femur"/>
+    <origin xyz="0.03 0 0" rpy="0 -0.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5" upper="1.5" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="R2_tibia">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/tibia.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <!-- Shaft collision -->
+    <collision name="R2_tibia_shaft_collision">
+      <origin xyz="0.055 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.11 0.012 0.012"/>
+      </geometry>
+    </collision>
+    <!-- Foot tip contact sphere -->
+    <collision name="R2_tibia_foot_collision">
+      <origin xyz="0.12 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.008"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.06 0 0" rpy="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="R2_joint3" type="revolute">
+    <parent link="R2_femur"/>
+    <child link="R2_tibia"/>
+    <origin xyz="0.07 0 0" rpy="0 1.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.0" upper="2.0" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <!-- R3 LEG -->
+  <link name="R3_coxa">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  <joint name="R3_joint1" type="revolute">
+    <parent link="body_link"/>
+    <child link="R3_coxa"/>
+    <origin xyz="-0.02 -0.035 0.0" rpy="0 0 -1.832"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.0" upper="1.0" effort="10" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="R3_femur">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="red">
+        <color rgba="0.7 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.2"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="R3_joint2" type="revolute">
+    <parent link="R3_coxa"/>
+    <child link="R3_femur"/>
+    <origin xyz="0.03 0 0" rpy="0 -0.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5" upper="1.5" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="R3_tibia">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/tibia.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <!-- Shaft collision -->
+    <collision name="R3_tibia_shaft_collision">
+      <origin xyz="0.055 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.11 0.012 0.012"/>
+      </geometry>
+    </collision>
+    <!-- Foot tip contact sphere -->
+    <collision name="R3_tibia_foot_collision">
+      <origin xyz="0.12 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.008"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.06 0 0" rpy="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="R3_joint3" type="revolute">
+    <parent link="R3_femur"/>
+    <child link="R3_tibia"/>
+    <origin xyz="0.07 0 0" rpy="0 1.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.0" upper="2.0" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <!-- R4 LEG -->
+  <link name="R4_coxa">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/coxa.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  <joint name="R4_joint1" type="revolute">
+    <parent link="body_link"/>
+    <child link="R4_coxa"/>
+    <origin xyz="-0.05 -0.025 0.0" rpy="0 0 -2.356"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.0" upper="1.0" effort="10" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+  <link name="R4_femur">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="red">
+        <color rgba="0.7 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/femur.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.2"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <!-- This is your current line 652 -->
+
+  <joint name="R4_joint2" type="revolute">
+    <parent link="R4_coxa"/>
+    <child link="R4_femur"/>
+    <origin xyz="0.03 0 0" rpy="0 -0.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5" upper="1.5" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+
+
+  <link name="R4_tibia">
+    <visual>
+      <geometry>
+        <mesh filename="package://spider_robot/meshes/tibia.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <!-- Shaft collision -->
+    <collision name="R4_tibia_shaft_collision">
+      <origin xyz="0.055 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.11 0.012 0.012"/>
+      </geometry>
+    </collision>
+    <!-- Foot tip contact sphere -->
+    <collision name="R4_tibia_foot_collision">
+      <origin xyz="0.12 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.008"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.06 0 0" rpy="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+  <joint name="R4_joint3" type="revolute">
+    <parent link="R4_femur"/>
+    <child link="R4_tibia"/>
+    <origin xyz="0.07 0 0" rpy="0 1.5 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.0" upper="2.0" effort="15" velocity="2.0"/>
+    <dynamics damping="0.5" friction="0.5"/>
+  </joint>
+</robot>

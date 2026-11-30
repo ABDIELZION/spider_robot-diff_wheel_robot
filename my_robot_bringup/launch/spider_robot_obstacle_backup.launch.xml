@@ -1,0 +1,20 @@
+<launch>
+  <!-- Odometry drives the spider through the three programmed check flags. -->
+  <include file="$(find-pkg-share my_robot_bringup)/launch/spider_robot_gazebo.launch.xml">
+    <arg name="spawn_yaw" value="3.14159"/>
+    <arg name="world_file" value="$(find-pkg-share my_robot_bringup)/world/spider_checkpoints.sdf"/>
+    <arg name="enable_lidar" value="false"/>
+  </include>
+
+  <node pkg="spider_robot" exec="spider_gait_backup" name="spider_gait_obstacle_backup" output="screen">
+    <param name="use_sim_time" value="true"/>
+    <param name="period" value="0.55"/>
+    <param name="stance_fraction" value="0.62"/>
+    <param name="stride_angle" value="0.44"/>
+    <param name="lift_angle" value="0.18"/>
+    <param name="lift_knee_angle" value="0.26"/>
+    <param name="publish_rate" value="50.0"/>
+    <param name="goal_tolerance" value="0.20"/>
+    <param name="turn_gain" value="1.8"/>
+  </node>
+</launch>
